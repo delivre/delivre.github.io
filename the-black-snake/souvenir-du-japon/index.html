@@ -72,6 +72,16 @@
   #outro button { font-size: 13px; padding: 12px 26px 11px 30px; }
   .veil .hint { margin-top: 5vh; font-style: italic; font-size: clamp(14px, 1.4vw, 17px); opacity: .55; letter-spacing: .06em; }
   #err { position: fixed; inset: auto 0 40% 0; text-align: center; padding: 0 8vw; font-size: 17px; opacity: .8; display: none; }
+  #journal.sig { bottom: 21vh; }
+  /* cadre bas (page intégrée, téléphone à l'horizontale) : on aère */
+  @media (max-height: 520px) {
+    #journal { bottom: 6vh; } #journal.sig { bottom: 4vh; } #line.sig { font-size: 24px; } #line { font-size: clamp(16px, 4.6vh, 24px); line-height: 1.35; max-width: 46em; }
+    #intro { padding-top: 3vh; padding-bottom: 3vh; } #intro h1 { font-size: clamp(26px, 9vh, 44px); letter-spacing: .2em; }
+    #intro .sub { font-size: clamp(14px, 4.4vh, 20px); margin: 0; }
+    .veil button { font-size: 12px; padding: 9px 20px 8px 24px; } #intro .hint { margin-top: 1.5vh; font-size: 12px; }
+    #lookhint { top: 44vh; font-size: 13px; gap: 6px; } #kanji { top: 8vh; font-size: 20px; }
+    #hud { padding-top: 4px; padding-bottom: 6px; }
+  }
   @media (prefers-reduced-motion: reduce) { #line span { transition: opacity .3s; filter: none; } }
 </style>
 <script type="importmap">
@@ -1204,7 +1214,7 @@ function updateJournal(t) {
     else {
       if (idx !== curLine) {
         lineEl.textContent = ''; lineEl.className = JOURNAL[idx][2] || ''; spans = []; shown = 0;
-        lineEl.parentNode.style.bottom = JOURNAL[idx][2] ? '21vh' : '';        // la signature laisse la place au bouton « Revoir »
+        lineEl.parentNode.classList.toggle('sig', !!JOURNAL[idx][2]);        // la signature laisse la place au bouton « Revoir »
         for (const word of text.split(' ')) {
           const w = document.createElement('span'); w.style.cssText = 'opacity:1;filter:none;display:inline-block;white-space:nowrap';
           for (const ch of word) { const s = document.createElement('span'); s.textContent = ch; w.appendChild(s); spans.push(s); }
