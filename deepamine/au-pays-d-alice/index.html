@@ -58,7 +58,15 @@
     font-family: 'Caveat', 'La Belle Aurore', cursive; font-size: clamp(18px, 2.9vh, 32px); color: #1f1b22; text-align: left; }
   #page.on { opacity: 1; } #page p { margin: 0; line-height: 1.25; } #page .l { line-height: 1.4; margin-bottom: .7em; max-width: 34em; margin-left: auto; margin-right: auto; } #page .h { margin-bottom: .6em; } #page .s { margin-top: .5em; font-size: 1.5em; text-align: right; max-width: 23em; margin-left: auto; margin-right: auto; }
   #page .lost { opacity: .22; } #page .ink { opacity: 1; }
-  #outro { align-items: flex-end; padding-bottom: 5vh; background: none; } #outro button { width: 58px; height: 58px; color: #1f1b22; border-color: rgba(31,27,34,.6); background: rgba(255,255,255,.3); }
+  #outro { flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.2vh; padding: 4vh 0 4vh; background: none; box-sizing: border-box; }
+  #paroles { flex: 1 1 auto; min-height: 0; width: min(92vw, 30em); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; text-align: center; color: #2a2530; font: 500 clamp(21px, 5.6vw, 28px)/1.22 'Caveat', 'La Belle Aurore', cursive; padding: 5vh 4vw 7vh; box-sizing: border-box; outline: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); scrollbar-width: none; }
+  #paroles::-webkit-scrollbar { display: none; }
+  #paroles h2 { font: 700 1.5em/1.1 'Caveat', cursive; margin: 0 0 .9em; }
+  #paroles p { margin: 0 0 1.05em; }
+  #paroles p.ref { font-weight: 700; }
+  #outro button { flex: 0 0 auto; }
+  #outro { background: none; } #outro button { width: 58px; height: 58px; color: #1f1b22; border-color: rgba(31,27,34,.6); background: rgba(255,255,255,.3); }
 
   #hud { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 14px; opacity: 0; transition: opacity .8s ease; }
   #hud.show { opacity: 1; }
@@ -129,6 +137,7 @@
   <span id="here">ou jouer ici</span>
 </div>
 <div id="outro" class="veil hide">
+  <div id="paroles" tabindex="0" aria-label="Paroles de la chanson"></div>
   <button id="again" aria-label="Revoir">
     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
   </button>
@@ -1217,7 +1226,8 @@ function audioInit() {
 function audioFx(E, amp = 0) {
   if (!lowp) return;
   const f = 420 * Math.pow(18000 / 420, Math.pow(E, .75)), now = actx.currentTime;
-  lowp.frequency.setTargetAtTime(f, now, .08); gainN.gain.setTargetAtTime(.48 + .22 * E + .30 * amp, now, .12);      // bien joué : plus ouvert, puis plus fort
+  const fo = 1 - ss(DURATION - 3.6, DURATION - .85, t);      // le fichier s'arrête net sur son dernier temps : on le laisse s'éteindre juste avant
+  lowp.frequency.setTargetAtTime(f, now, .08); gainN.gain.setTargetAtTime((.48 + .22 * E + .30 * amp) * fo, now, fo < 1 ? .05 : .12);      // bien joué : plus ouvert, puis plus fort
 }
 // le bruit de la plume : un petit frottement à chaque mot, un coup sourd quand le vers est fini
 let noiseBuf = null;
@@ -1244,6 +1254,10 @@ function seek(x) { if (x < 1) play_.reset(); play_.held = false; try { audio.pla
 { let emb = false; try { emb = window.self !== window.top; } catch (_) { emb = true; } if ((emb && /github\.io$/.test(location.hostname)) || /[?&]cadre=1/.test(location.search)) { document.body.classList.add('embed'); document.getElementById('full').href = location.href.replace(/[?#].*$/, ''); } }      // dans un cadre, on propose d'abord le plein écran
 document.getElementById('go').addEventListener('click', () => { started = true; intro.classList.add('hide'); seek(0); play(); });
 document.getElementById('again').addEventListener('click', () => { seek(0); play(); });
+// la dernière page : les paroles, écrites sur le papier ; on peut les faire défiler
+{ const el = document.getElementById('paroles'); let prev = null, html = '<h2>Au pays d’Alice</h2><p>';
+  for (const q of LINES) { if (prev && (q.a - prev.a > 2.7 * BAR || q.big !== prev.big || /^(La montre bat|Si le miroir|Une tasse tourne|Avec toi)/.test(q.s))) html += '</p><p' + (q.big ? ' class="ref"' : '') + '>'; else if (prev) html += '<br>'; html += q.s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); prev = q; }
+  el.innerHTML = html + '</p>'; }
 ppBtn.addEventListener('click', togglePlay);
 [T.v1, T.ch1, T.int, T.v2, T.ch2, T.br, T.fin, T.outro].forEach(x => { const i = document.createElement('i'); i.style.left = (x / DURATION * 100) + '%'; bar.appendChild(i); });
 let scrub = false;
