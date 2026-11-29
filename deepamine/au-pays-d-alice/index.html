@@ -72,6 +72,14 @@
   #time { font-size: 13px; letter-spacing: .12em; opacity: .6; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
 
   .veil { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 50%, rgba(6,5,6,.15), rgba(6,5,6,.78)); transition: opacity 1.2s ease, visibility 1.2s; }
+  /* dans un cadre (page Notion…) : on propose d'abord le plein écran, le texte y est lisible */
+  #full, #here { display: none; }
+  body.embed #intro { flex-direction: column; gap: 14px; }
+  body.embed #full { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 26px; border-radius: 18px; border: 1px solid rgba(243,231,212,.8); background: rgba(6,5,6,.45); color: var(--ink); text-decoration: none; font: 500 17px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .02em; transition: border-color .3s, box-shadow .3s, transform .3s; }
+  body.embed #full:hover, body.embed #full:focus-visible { border-color: var(--hot); box-shadow: 0 0 34px rgba(255,59,47,.45); transform: scale(1.03); outline: none; }
+  body.embed #go { width: 46px; height: 46px; margin-top: 6px; }
+  body.embed #go svg { width: 16px; height: 16px; }
+  body.embed #here { display: block; color: rgba(243,231,212,.7); font: 400 13px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; }
   .veil.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .veil button { width: 92px; height: 92px; border-radius: 50%; border: 1px solid rgba(243,231,212,.7); background: rgba(6,5,6,.35); color: var(--ink); cursor: pointer; line-height: 0;
     transition: border-color .3s, box-shadow .3s, transform .3s; }
@@ -104,9 +112,14 @@
 </div>
 
 <div id="intro" class="veil">
+  <a id="full" target="_blank" rel="noopener" aria-label="Ouvrir en plein écran">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <span>Ouvrir en plein écran</span>
+  </a>
   <button id="go" aria-label="Commencer">
     <svg width="30" height="30" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2.5l10 6.5-10 6.5z"/></svg>
   </button>
+  <span id="here">ou jouer ici, en petit</span>
 </div>
 <div id="outro" class="veil hide">
   <button id="again" aria-label="Revoir">
@@ -1200,6 +1213,7 @@ function play() { playing = true; play_.held = false; outro.classList.add('hide'
 function pause() { playing = false; audio.pause(); setIcon(); hud.classList.add('show'); }
 function togglePlay() { playing ? pause() : play(); }
 function seek(x) { if (x < 1) play_.reset(); play_.held = false; try { audio.playbackRate = 1; } catch (_) {} t = clamp(x, 0, DURATION - .5); if (useAudio) { try { audio.currentTime = t; } catch (_) {} } outro.classList.add('hide'); }
+{ let emb = false; try { emb = window.self !== window.top; } catch (_) { emb = true; } if (emb || /[?&]cadre=1/.test(location.search)) { document.body.classList.add('embed'); document.getElementById('full').href = location.href.replace(/[?#].*$/, ''); } }      // dans un cadre, on propose d'abord le plein écran
 document.getElementById('go').addEventListener('click', () => { started = true; intro.classList.add('hide'); seek(0); play(); });
 document.getElementById('again').addEventListener('click', () => { seek(0); play(); });
 ppBtn.addEventListener('click', togglePlay);
